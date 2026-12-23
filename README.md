@@ -1,34 +1,49 @@
-# ROI-Based EEG Spectral Markers of Cognitive Workload (COG-BCI reanalysis)
+# Task composition and workload effects in EEG alpha/beta ratios (COG-BCI reanalysis)
 
-Analysis code and derived data for:
-**Nurkhan & Gutoreva**, "ROI-Based EEG Spectral Markers of Cognitive Workload
-and a Neural Recovery Index as a Proxy for Psychological Resilience."
+Analysis code and derived data for the manuscript by Ykylas Nurkhan and Alina Gutoreva,
+"Task Composition Can Mimic Workload Effects in EEG Alpha/Beta Ratios".
 
-## Data
-Derived spectral features computed from the public COG-BCI dataset
-(Hinss et al., 2023, Zenodo: https://zenodo.org/records/7413650). Raw EEG is
-NOT redistributed here; only per-epoch/per-session derived metrics.
+The analysis uses version 4 of the public COG-BCI dataset (Hinss et al., 2023;
+https://doi.org/10.5281/zenodo.7413650): 28 distinct participants and 82 sessions.
+Raw EEG is not redistributed here.
 
-- `v2_all_epochs.csv` — per-epoch task features (N = 4,736 task epochs, 20 subjects)
-- `v2_all_resting.csv` — per-epoch resting-state features
-- `v2_nri_sessions.csv` — per-session Neural Recovery Index
-- `v2_subject_workload_summary.csv` — per-subject summary
+**Dataset versions matter.** In version 4, participant 27 is a copy of participant 17, and the
+first session of participant 28 is identical to that of participant 25 (both sessions are excluded).
+Version 1 contains more copies and some wrong electrode labels. The earlier analysis in `v1/`
+used version 1 and is superseded.
 
-## Code
-- `EEG_Pipeline_v2.ipynb` — preprocessing (bandpass, ICA artifact rejection,
-  ROI extraction, Welch PSD) and feature extraction; produces the CSVs above
-- `EEG_v2_cleanup.ipynb` — MD5 deduplication, figures, summary tables
-- `code_fixes.py` — statistics (effect sizes, Holm/FDR correction, ICC + 95% CI,
-  subject-level RM-ANOVA and cluster-robust sensitivity checks) and the Fig. 2 plot
+## Contents
 
-## Reproducibility
-- Python: 3.12.13   OS: Google Colab
-- Package versions: see `requirements.txt`
-- ICA: FastICA, 20 components, random_state = 42, max_iter = 500
+| Path | What it is |
+|---|---|
+| `code/check_versions.py` | finds duplicated recordings and changed labels in the archive |
+| `code/download_raw.py` | downloads the needed recordings from Zenodo |
+| `code/raw_check.py` | preprocessing (ICA + ICLabel) and power spectra |
+| `code/raw_stats.py` | band power, 1/f fit, frontal theta tests |
+| `code/raw_flanker.py` | alpha/beta ratio with and without the Flanker task |
+| `code/raw_ratio.py` | descriptive tests by task |
+| `code/raw_robustness.py` | participant subsets and leave-one-out |
+| `code/figures.py` | figures and supplementary tables |
+| `results/raw_features.csv` | log band power and artefact indicators per participant, session, task and level |
+| `results/6*.csv`, `results/7*.csv` | statistical results |
 
-To reproduce the statistics: `pip install -r requirements.txt`, then run the
-BLOCK B/C/D cells of `code_fixes.py` on `v2_all_epochs.csv` and
-`v2_nri_sessions.csv`.
+## Reproduce the statistics (no raw data needed)
+
+    pip install -r code/requirements.txt
+    python code/raw_ratio.py results
+    python code/raw_flanker.py results
+    python code/raw_robustness.py results
+    python code/figures.py results figures tables
+
+## Reproduce everything from the raw recordings
+
+    python code/download_raw.py raw
+    python code/raw_check.py raw spectra
+    python code/raw_stats.py spectra results
+
+then run the commands above.
 
 ## License
-MIT License (see LICENSE).
+
+Code: MIT (see `LICENSE`). The derived data come from COG-BCI, which is distributed under CC BY 4.0;
+please cite Hinss et al. (2023), https://doi.org/10.1038/s41597-022-01898-y.

@@ -1,0 +1,12 @@
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+# needed only to reprocess the raw recordings
+mne==1.13.2
+mne-icalabel==0.10.0
+python-picard==0.8.3
+torch==2.16.0
+specparam==2.0.0rc7
+remotezip==0.12.6
+requests==2.34.2
